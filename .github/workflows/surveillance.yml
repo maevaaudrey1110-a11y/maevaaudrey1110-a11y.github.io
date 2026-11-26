@@ -47,7 +47,12 @@ jobs:
             git push -q origin HEAD:main
           fi
 
-      - name: Prévenir Maé
+      # Canal principal : un formulaire Google « ⚠️ ALERTE Hair Quizz » du compte mae.richard11,
+      # notifications activées : chaque alerte y arrive comme les e-mails de ses clientes.
+      - name: Prévenir Maé par e-mail (Google Forms)
+        run: python surveillance/alerte.py
+
+      - name: Garder une trace sur GitHub
         uses: actions/github-script@v7
         with:
           script: |
@@ -56,11 +61,10 @@ jobs:
             const ouvertes = await github.paginate(github.rest.issues.listForRepo,
               { ...context.repo, state: "open", labels: label });
             const consigne = "\n\n**Ce que tu fais :** ouvre VS Code sur MONAT et dis à Claude : « regarde l'alerte du Hair Quizz ». Rien d'autre à toucher.";
-            if (r.test_alerte) {
-              await github.rest.issues.create({ ...context.repo,
-                title: "Test : est-ce que tu reçois les alertes du Hair Quizz ?",
-                body: "Bonjour Maé, ceci est un **essai**, tout va bien.\n\nSi tu lis ce message dans tes e-mails, les alertes fonctionnent : dis-le simplement à Claude.",
-                labels: ["test-alerte"] });
+            // Les essais d'alerte passent par le formulaire Google ; on referme les anciens essais GitHub.
+            const essais = await github.paginate(github.rest.issues.listForRepo, { ...context.repo, state: "open", labels: "test-alerte" });
+            for (const i of essais) {
+              await github.rest.issues.update({ ...context.repo, issue_number: i.number, state: "closed" });
             }
             if (r.envoyer_alerte) {
               const bascule = r.bascule
