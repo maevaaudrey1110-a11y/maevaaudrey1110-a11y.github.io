@@ -1,0 +1,83 @@
+# Toutes les 30 minutes : relit le Hair Quizz (Google Form), remet la page /diagnostic/ à jour,
+# vérifie que tout est accessible et ouvre une « issue » (qui envoie un e-mail) s'il y a un problème.
+name: Surveillance du Hair Quizz
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["surveillance/**", ".github/workflows/surveillance.yml"]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: surveillance
+  cancel-in-progress: false
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer Pillow
+        run: pip install --quiet pillow
+
+      - name: Relire le formulaire, mettre la page à jour, vérifier
+        run: python surveillance/synchro.py
+
+      - name: Enregistrer les changements
+        run: |
+          git config user.name "Surveillance Hair Quizz"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f surveillance/test-alerte ]; then git rm -q surveillance/test-alerte; fi
+          git add diagnostic/index.html surveillance/etat.json
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Surveillance : page du Hair Quizz et etat mis a jour"
+            git pull -q --rebase origin main
+            git push -q origin HEAD:main
+          fi
+
+      - name: Prévenir Maé
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const r = require(`${process.env.GITHUB_WORKSPACE}/surveillance/resultat.json`);
+            const label = "alerte-hair-quizz";
+            const ouvertes = await github.paginate(github.rest.issues.listForRepo,
+              { ...context.repo, state: "open", labels: label });
+            const consigne = "\n\n**Ce que tu fais :** ouvre VS Code sur MONAT et dis à Claude : « regarde l'alerte du Hair Quizz ». Rien d'autre à toucher.";
+            if (r.test_alerte) {
+              await github.rest.issues.create({ ...context.repo,
+                title: "Test : est-ce que tu reçois les alertes du Hair Quizz ?",
+                body: "Bonjour Maé, ceci est un **essai**, tout va bien.\n\nSi tu lis ce message dans tes e-mails, les alertes fonctionnent : dis-le simplement à Claude.",
+                labels: ["test-alerte"] });
+            }
+            if (r.envoyer_alerte) {
+              const bascule = r.bascule
+                ? "\n\n**Ce que j'ai déjà fait :** pour que tes clientes puissent quand même répondre, le bouton de ta bio les envoie directement sur ton Google Form, sans les images dans Instagram. Ça redeviendra normal tout seul dès que le problème sera réglé."
+                : "";
+              const corps = `**Le problème :** ${r.message}${bascule}${consigne}`;
+              if (ouvertes.length) {
+                await github.rest.issues.createComment({ ...context.repo, issue_number: ouvertes[0].number, body: corps });
+              } else {
+                await github.rest.issues.create({ ...context.repo,
+                  title: "⚠️ Hair Quizz : il y a un problème", body: corps, labels: [label] });
+              }
+            }
+            if (r.resolu) {
+              for (const i of ouvertes) {
+                await github.rest.issues.createComment({ ...context.repo, issue_number: i.number,
+                  body: "✅ C'est réglé : ton questionnaire fonctionne de nouveau normalement. Tu n'as rien à faire." });
+                await github.rest.issues.update({ ...context.repo, issue_number: i.number, state: "closed" });
+              }
+            }

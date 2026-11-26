@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hair Quizz MONAT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC&family=Montserrat:wght@400;500&display=swap">
+<style>
+  /* Copie du theme du Google Form : fond sable, bandeau beige, accent caramel. */
+  :root {
+    --fond: rgb(247, 235, 223);
+    --bandeau: rgb(227, 188, 147);
+    --accent: rgb(171, 105, 0);
+    --texte: #202124;
+    --gris: #70757a;
+    --trait: #dadce0;
+    --rouge: #d93025;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--fond); color: var(--texte);
+         font-family: "Montserrat", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 0 40px; }
+  .banniere { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .carte { background: #fff; border: 1px solid var(--trait); border-radius: 8px;
+           margin-top: 12px; padding: 24px; }
+  .entete { border-top: 10px solid var(--bandeau); padding: 0; }
+  .entete-haut { padding: 22px 24px 12px; }
+  h1 { font-family: "Amatic SC", cursive; font-weight: 400; font-size: 29px;
+       line-height: 1.25; margin: 0 0 12px; }
+  .description { font-size: 13.3px; line-height: 1.5; }
+  .description p { margin: 0 0 12px; }
+  .description p:last-child { margin-bottom: 0; }
+  .obligatoire { border-top: 1px solid var(--trait); padding: 14px 24px 16px;
+                 color: var(--rouge); font-size: 14px; }
+  .titre-q { font-size: 16px; line-height: 1.5; font-weight: 400; overflow-wrap: anywhere; }
+  .titre-q p { margin: 0 0 12px; }
+  .titre-q p:last-child { margin-bottom: 0; }
+  .etoile { color: var(--rouge); }
+  .desc-q { font-size: 13px; line-height: 1.5; margin-top: 4px; }
+  .desc-q p { margin: 0; }
+  .illus { display: block; width: 100%; height: auto; margin-top: 16px; }
+  .txt { font: inherit; font-size: 14px; color: var(--texte); background: transparent;
+         border: 0; border-bottom: 1px solid var(--trait); border-radius: 0;
+         padding: 6px 0; outline: none; transition: border-color .15s; }
+  .question > .txt { width: 50%; margin-top: 16px; }
+  .question > .txt.long { width: 100%; resize: none; overflow: hidden; display: block; }
+  .txt:focus { border-bottom: 2px solid var(--accent); padding-bottom: 5px; }
+  .txt::placeholder { color: var(--gris); }
+  .choix-liste { margin-top: 12px; }
+  .liste { font: inherit; font-size: 14px; margin-top: 16px; padding: 10px 12px; border: 1px solid var(--trait);
+           border-radius: 4px; background: #fff; color: var(--texte); max-width: 100%; }
+  .choix { display: flex; align-items: center; gap: 12px; min-height: 40px;
+           font-size: 14px; line-height: 1.4; cursor: pointer; }
+  .choix input[type=radio], .choix input[type=checkbox] { position: absolute; opacity: 0; pointer-events: none; }
+  .marque { flex: none; width: 20px; height: 20px; border: 2px solid #5f6368;
+            display: inline-flex; align-items: center; justify-content: center; }
+  input[type=radio] + .marque { border-radius: 50%; }
+  input[type=checkbox] + .marque { border-radius: 2px; }
+  input:checked + .marque { border-color: var(--accent); }
+  input[type=radio]:checked + .marque::after { content: ""; width: 10px; height: 10px;
+            border-radius: 50%; background: var(--accent); }
+  input[type=checkbox]:checked + .marque { background: var(--accent); }
+  input[type=checkbox]:checked + .marque::after { content: ""; width: 5px; height: 10px;
+            border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  input:focus-visible + .marque { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .autre .autre-txt { flex: 1; min-width: 0; margin-left: 4px; }
+  .erreur { display: none; color: var(--rouge); font-size: 12px; margin-top: 16px; align-items: center; gap: 8px; }
+  .erreur-ico { width: 18px; height: 18px; border-radius: 50%; background: var(--rouge); color: #fff;
+                font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; }
+  .question.en-erreur { border-color: var(--rouge); }
+  .question.en-erreur .erreur { display: flex; }
+  .question.en-erreur .txt { border-bottom-color: var(--rouge); }
+  .actions { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 12px; }
+  .envoyer { font: inherit; font-size: 14px; font-weight: 500; color: #fff; background: var(--accent);
+             border: 0; border-radius: 4px; padding: 11px 24px; cursor: pointer; }
+  .envoyer:disabled { opacity: .6; cursor: default; }
+  .effacer { font: inherit; font-size: 14px; font-weight: 500; color: var(--accent); background: none;
+             border: 0; padding: 10px 8px; cursor: pointer; }
+  .alerte { display: none; margin-top: 14px; padding: 14px 16px; border-radius: 8px; background: #fff;
+            border: 1px solid var(--rouge); color: var(--rouge); font-size: 14px; line-height: 1.5; }
+  .confirmation { display: none; }
+  .confirmation p { font-size: 14px; margin: 0; }
+  body.envoye form { display: none; }
+  body.envoye .confirmation { display: block; }
+  @media (max-width: 680px) {
+    main { padding: 8px 8px 32px; }
+    .carte { padding: 20px 18px; }
+    .entete { padding: 0; }
+    .entete-haut { padding: 20px 18px 10px; }
+    .obligatoire { padding: 12px 18px 14px; }
+    .question > .txt { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  {{BANNIERE_HTML}}
+
+  <form id="quiz" novalidate>
+    <section class="carte entete">
+      <div class="entete-haut">
+        <h1>{{TITRE}}</h1>
+        <div class="description">{{DESCRIPTION}}</div>
+      </div>
+      <div class="obligatoire">* Indique une question obligatoire</div>
+    </section>
+
+{{QUESTIONS}}
+
+    <div class="actions">
+      <button class="envoyer" type="submit">Envoyer</button>
+      <button class="effacer" type="button">Effacer le formulaire</button>
+    </div>
+    <div class="alerte" id="alerte" role="alert"></div>
+  </form>
+
+  <section class="carte entete confirmation" id="confirmation">
+    <div class="entete-haut">
+      <h1>{{TITRE}}</h1>
+      <p>Votre réponse a été enregistrée.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  // Les reponses partent dans le Google Form d'origine : meme Google Sheet, memes colonnes.
+  var ACTION = "{{ACTION}}";
+  var SCHEMA = {{SCHEMA}};
+  var CLE = "hair-quizz-brouillon";
+  var form = document.getElementById("quiz");
+  var alerte = document.getElementById("alerte");
+  var bouton = form.querySelector(".envoyer");
+
+  function champs(entree) { return form.querySelectorAll('[name="entry.' + entree + '"]'); }
+  function autreTexte(entree) { return form.querySelector('[name="entry.' + entree + '.other_option_response"]'); }
+  function carte(entree) { return form.querySelector('.question[data-entree="' + entree + '"]'); }
+
+  function ajuster(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+  form.querySelectorAll("textarea").forEach(function (t) { t.addEventListener("input", function () { ajuster(t); }); });
+
+  // Brouillon : si elle quitte Instagram pour prendre une photo, rien n'est perdu.
+  function sauver() {
+    var b = {};
+    form.querySelectorAll("input, textarea, select").forEach(function (c) {
+      if (!c.name) return;
+      if (c.type === "radio" || c.type === "checkbox") { if (c.checked) (b[c.name] = b[c.name] || []).push(c.value); }
+      else if (c.value) b[c.name] = c.value;
+    });
+    try { localStorage.setItem(CLE, JSON.stringify(b)); } catch (e) {}
+  }
+  function restaurer() {
+    var b; try { b = JSON.parse(localStorage.getItem(CLE) || "null"); } catch (e) {}
+    if (!b) return;
+    form.querySelectorAll("input, textarea, select").forEach(function (c) {
+      if (!c.name || !(c.name in b)) return;
+      if (c.type === "radio" || c.type === "checkbox") c.checked = b[c.name].indexOf(c.value) !== -1;
+      else c.value = b[c.name];
+    });
+    form.querySelectorAll("textarea").forEach(ajuster);
+  }
+
+  form.addEventListener("input", function (ev) {
+    var c = ev.target;
+    if (c.classList.contains("autre-txt") && c.value) {
+      var choix = c.closest(".autre").querySelector("input[value=__other_option__]");
+      choix.checked = true;
+    }
+    var q = c.closest(".question");
+    if (q) q.classList.remove("en-erreur");
+    sauver();
+  });
+  form.addEventListener("change", sauver);
+
+  function rempli(s) {
+    if (s.t === "texte" || s.t === "liste") return champs(s.e)[0].value.trim() !== "";
+    var coches = Array.prototype.filter.call(champs(s.e), function (c) { return c.checked; });
+    if (!coches.length) return false;
+    var autre = coches.some(function (c) { return c.value === "__other_option__"; });
+    return !autre || autreTexte(s.e).value.trim() !== "";
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    alerte.style.display = "none";
+    var premiere = null;
+    SCHEMA.forEach(function (s) {
+      var q = carte(s.e);
+      var autreVide = (s.t === "radio" || s.t === "checkbox") && Array.prototype.some.call(champs(s.e), function (c) {
+        return c.checked && c.value === "__other_option__";
+      }) && autreTexte(s.e).value.trim() === "";
+      var ko = (s.o && !rempli(s)) || autreVide;
+      q.classList.toggle("en-erreur", ko);
+      q.querySelector(".erreur").lastChild.textContent = autreVide
+        ? "Précise ta réponse à côté de « Autre »" : "Cette question est obligatoire";
+      if (ko && !premiere) premiere = q;
+    });
+    if (premiere) { premiere.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+
+    var donnees = new URLSearchParams();
+    SCHEMA.forEach(function (s) {
+      Array.prototype.forEach.call(champs(s.e), function (c) {
+        if (s.t === "texte" || s.t === "liste") { if (c.value.trim()) donnees.append(c.name, c.value.trim()); }
+        else if (c.checked) donnees.append(c.name, c.value);
+      });
+      if (s.t === "radio" || s.t === "checkbox") {
+        var t = autreTexte(s.e);
+        var coche = Array.prototype.some.call(champs(s.e), function (c) { return c.checked && c.value === "__other_option__"; });
+        if (t && coche) donnees.append(t.name, t.value.trim());
+      }
+    });
+    donnees.append("fvv", "1");
+    donnees.append("pageHistory", "0");
+    donnees.append("fbzx", String(-Math.floor(Math.random() * 9e18)));
+
+    bouton.disabled = true;
+    bouton.textContent = "Envoi…";
+    fetch(ACTION, { method: "POST", mode: "no-cors", body: donnees })
+      .then(function () {
+        try { localStorage.removeItem(CLE); } catch (e) {}
+        document.body.classList.add("envoye");
+        window.scrollTo(0, 0);
+      })
+      .catch(function () {
+        bouton.disabled = false;
+        bouton.textContent = "Envoyer";
+        alerte.textContent = "L'envoi n'a pas marché, vérifie ta connexion et touche « Envoyer » à nouveau. Tes réponses sont gardées.";
+        alerte.style.display = "block";
+      });
+  });
+
+  // « Effacer le formulaire » : deuxieme appui pour confirmer, sans fenetre surgissante.
+  var effacer = form.querySelector(".effacer"), minuterie;
+  effacer.addEventListener("click", function () {
+    if (effacer.dataset.armer !== "1") {
+      effacer.dataset.armer = "1";
+      effacer.textContent = "Toucher encore pour tout effacer";
+      minuterie = setTimeout(function () { effacer.dataset.armer = ""; effacer.textContent = "Effacer le formulaire"; }, 4000);
+      return;
+    }
+    clearTimeout(minuterie);
+    effacer.dataset.armer = "";
+    effacer.textContent = "Effacer le formulaire";
+    form.reset();
+    form.querySelectorAll(".en-erreur").forEach(function (q) { q.classList.remove("en-erreur"); });
+    form.querySelectorAll("textarea").forEach(ajuster);
+    try { localStorage.removeItem(CLE); } catch (e) {}
+    window.scrollTo(0, 0);
+  });
+
+  restaurer();
+})();
+</script>
+</body>
+</html>
