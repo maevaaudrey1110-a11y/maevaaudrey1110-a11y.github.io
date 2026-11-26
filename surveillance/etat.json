@@ -1,8 +1,9 @@
 {
+ "alerte_code": null,
  "etat": "ok",
  "probleme_code": null,
  "message": "Tout fonctionne.",
  "semaine": "2026-S48",
- "attente_publication": false,
+ "attente_publication": true,
  "secours_actif": false
 }
